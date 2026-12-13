@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPI Akademija - Web programiranje (Projekat 1)</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <div class="okvir">
+    <header class="zaglavlje">
+      <h1>IPI Akademija — Web programiranje</h1>
+      <p>Projekat 1 · Interaktivne aplikacije i Student Fun Zone</p>
+    </header>
+
+    <nav class="navigacija" aria-label="Glavna navigacija">
+      <a href="#" onclick="ucitajStranicu('stranice/pocetna.html'); return false;">Početna</a>
+
+      <div class="padajuci-meni" id="studentFunZoneMeni">
+        <button type="button" class="meni-btn" id="studentFunZoneBtn">Student Fun Zone ▾</button>
+        <div class="padajuci-sadrzaj">
+          <a href="#" onclick="ucitajStranicu('stranice/bingo.html'); return false;">Bingo</a>
+          <a href="#" onclick="ucitajStranicu('stranice/kviz.html'); return false;">Kviz</a>
+          <a href="#" onclick="ucitajStranicu('stranice/whiteboard.html'); return false;">Interaktivni Whiteboard</a>
+          <a href="#" onclick="ucitajStranicu('stranice/visual.html'); return false;">Visual Board</a>
+          <a href="#" onclick="ucitajStranicu('stranice/kanban.html'); return false;">Kanban Board</a>
+          <a href="#" onclick="ucitajStranicu('stranice/akvarijum.html'); return false;">Akvarijum</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="sadrzaj-okvira">
+      <iframe
+        id="okvirStranice"
+        name="okvirStranice"
+        class="okvir-stranice"
+        src="stranice/pocetna.html"
+        title="Sadržaj odabrane stranice">
+      </iframe>
+    </main>
+
+    <footer class="podnozje">
+      Internacionalna poslovno-informaciona akademija Tuzla · Web programiranje (Projekat 1)
+    </footer>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Kanban Board</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 12px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    input[type="text"], button {
+      padding: 6px 10px;
+      margin-right: 6px;
+      font-size: 13px;
+    }
+    button {
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    .kolone {
+      display: flex;
+      gap: 12px;
+    }
+    .kolona {
+      flex: 1;
+      min-height: 330px;
+      background: #ffffff;
+      border: 2px solid #214870;
+      border-radius: 4px;
+      padding: 10px;
+    }
+    .kolona h3 {
+      margin: 0 0 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #cbd6e2;
+      color: #16324f;
+      font-size: 15px;
+      text-align: center;
+    }
+    .zadatak {
+      background: #eef3f8;
+      border: 1px solid #9fb3c8;
+      border-radius: 4px;
+      padding: 8px;
+      margin-bottom: 8px;
+      cursor: grab;
+    }
+    .zadatak-dugmad {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .zadatak-dugmad button {
+      padding: 3px 7px;
+      font-size: 11px;
+      margin-right: 0;
+    }
+    .btn-obrisi {
+      background: #b83232;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Kanban Board</h2>
+
+  <div class="traka">
+    <input type="text" id="noviZadatakInput" placeholder="Upiši naziv zadatka...">
+    <button type="button" onclick="dodajZadatak();">Dodaj zadatak</button>
+    <button type="button" onclick="window.print();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <div class="kolone">
+    <div class="kolona" id="todo" ondragover="dozvoliSpustanje(event)" ondrop="spusti(event, 'todo')">
+      <h3>Za uraditi</h3>
+    </div>
+    <div class="kolona" id="inprogress" ondragover="dozvoliSpustanje(event)" ondrop="spusti(event, 'inprogress')">
+      <h3>U toku</h3>
+    </div>
+    <div class="kolona" id="done" ondragover="dozvoliSpustanje(event)" ondrop="spusti(event, 'done')">
+      <h3>Završeno</h3>
+    </div>
+  </div>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var brojacZadataka = 0;
+
+    function dodajZadatak() {
+      var input = document.getElementById("noviZadatakInput");
+      var tekst = input.value.trim();
+      if (tekst === "") {
+        alert("Upišite naziv zadatka.");
+        return;
+      }
+
+      brojacZadataka++;
+      var kartica = document.createElement("div");
+      kartica.className = "zadatak";
+      kartica.id = "zad-" + brojacZadataka;
+      kartica.draggable = true;
+      kartica.ondragstart = function(e) {
+        e.dataTransfer.setData("text", kartica.id);
+      };
+
+      var naslov = document.createElement("div");
+      naslov.textContent = tekst;
+
+      var kontrole = document.createElement("div");
+      kontrole.className = "zadatak-dugmad";
+
+      var btnLijevo = document.createElement("button");
+      btnLijevo.type = "button";
+      btnLijevo.textContent = "←";
+      btnLijevo.onclick = function() {
+        pomjeriKolonu(kartica, -1);
+      };
+
+      var btnDesno = document.createElement("button");
+      btnDesno.type = "button";
+      btnDesno.textContent = "→";
+      btnDesno.onclick = function() {
+        pomjeriKolonu(kartica, 1);
+      };
+
+      var btnObrisi = document.createElement("button");
+      btnObrisi.type = "button";
+      btnObrisi.className = "btn-obrisi";
+      btnObrisi.textContent = "Obriši";
+      btnObrisi.onclick = function() {
+        kartica.parentNode.removeChild(kartica);
+      };
+
+      kontrole.appendChild(btnLijevo);
+      kontrole.appendChild(btnDesno);
+      kontrole.appendChild(btnObrisi);
+
+      kartica.appendChild(naslov);
+      kartica.appendChild(kontrole);
+
+      document.getElementById("todo").appendChild(kartica);
+      input.value = "";
+    }
+
+    function pomjeriKolonu(kartica, smjer) {
+      var redoslijed = ["todo", "inprogress", "done"];
+      var trenutna = kartica.parentNode.id;
+      var indeks = redoslijed.indexOf(trenutna) + smjer;
+      if (indeks >= 0 && indeks < redoslijed.length) {
+        document.getElementById(redoslijed[indeks]).appendChild(kartica);
+      }
+    }
+
+    function dozvoliSpustanje(e) {
+      e.preventDefault();
+    }
+
+    function spusti(e, kolonaId) {
+      e.preventDefault();
+      var id = e.dataTransfer.getData("text");
+      var kartica = document.getElementById(id);
+      if (kartica) {
+        document.getElementById(kolonaId).appendChild(kartica);
+      }
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value.trim();
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      window.location.href = "mailto:" + adresa + "?subject=Kanban%20Board";
+      zatvoriMail();
+    }
+  </script>
+</body>
+</html>

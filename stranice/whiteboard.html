@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Interaktivni Whiteboard</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    button, select {
+      padding: 6px 10px;
+      margin-right: 6px;
+      font-size: 13px;
+    }
+    button {
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      background: #ffffff;
+      border: 2px solid #214870;
+      cursor: crosshair;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Interaktivni Whiteboard</h2>
+
+  <div class="traka">
+    <select id="boja">
+      <option value="black">Crna</option>
+      <option value="blue">Plava</option>
+      <option value="red">Crvena</option>
+      <option value="green">Zelena</option>
+    </select>
+
+    <button type="button" onclick="gumica = false;">Olovka</button>
+    <button type="button" onclick="gumica = true;">Gumica</button>
+    <button type="button" onclick="ocistiPlatno();">Obriši</button>
+    <button type="button" onclick="snimiPdf();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <canvas id="platno" width="760" height="320"></canvas>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var c = document.getElementById("platno");
+    var ctx = c.getContext("2d");
+    var crta = false;
+    var gumica = false;
+
+    c.onmousedown = function(e) {
+      crta = true;
+      var r = c.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+    };
+
+    c.onmousemove = function(e) {
+      if (!crta) return;
+      var r = c.getBoundingClientRect();
+      ctx.lineWidth = gumica ? 14 : 3;
+      ctx.strokeStyle = gumica ? "#ffffff" : document.getElementById("boja").value;
+      ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+      ctx.stroke();
+    };
+
+    window.onmouseup = function() {
+      crta = false;
+    };
+
+    function ocistiPlatno() {
+      ctx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function snimiPdf() {
+      window.print();
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value;
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      window.location.href = "mailto:" + adresa + "?subject=Whiteboard";
+      zatvoriMail();
+    }
+  </script>
+</body>
+</html>

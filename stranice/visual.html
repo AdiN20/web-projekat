@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Visual Board</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    input[type="text"], select, button {
+      padding: 6px 10px;
+      margin-right: 6px;
+      font-size: 13px;
+    }
+    button {
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    #tabla {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #ffffff;
+      border: 2px solid #214870;
+      overflow: hidden;
+    }
+    .kartica {
+      position: absolute;
+      width: 165px;
+      min-height: 90px;
+      padding: 10px;
+      border: 1px solid #829ab1;
+      border-radius: 4px;
+      cursor: move;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+    .kartica .obrisi {
+      float: right;
+      cursor: pointer;
+      font-weight: bold;
+      color: #334e68;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Visual Board</h2>
+
+  <div class="traka">
+    <input type="text" id="tekstBiljeske" placeholder="Upiši ideju ili bilješku...">
+    <select id="bojaKartice">
+      <option value="#fff9c4">Žuta</option>
+      <option value="#d9e8fc">Plava</option>
+      <option value="#d7f5e8">Zelena</option>
+      <option value="#fde2e4">Roza</option>
+    </select>
+    <button type="button" onclick="dodajKarticu();">Dodaj bilješku</button>
+    <button type="button" onclick="ocistiTablu();">Očisti tablu</button>
+    <button type="button" onclick="window.print();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <div id="tabla"></div>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var tabla = document.getElementById("tabla");
+    var brojac = 0;
+
+    function dodajKarticu() {
+      var input = document.getElementById("tekstBiljeske");
+      var tekst = input.value.trim();
+      if (tekst === "") {
+        alert("Upišite tekst bilješke.");
+        return;
+      }
+
+      var kartica = document.createElement("div");
+      kartica.className = "kartica";
+      kartica.style.backgroundColor = document.getElementById("bojaKartice").value;
+      kartica.style.left = (20 + (brojac % 4) * 180) + "px";
+      kartica.style.top = (20 + Math.floor(brojac / 4) * 110) + "px";
+      brojac++;
+
+      var xBtn = document.createElement("span");
+      xBtn.className = "obrisi";
+      xBtn.textContent = "×";
+      xBtn.onclick = function() {
+        tabla.removeChild(kartica);
+      };
+
+      var sadrzaj = document.createElement("div");
+      sadrzaj.style.marginTop = "14px";
+      sadrzaj.textContent = tekst;
+
+      kartica.appendChild(xBtn);
+      kartica.appendChild(sadrzaj);
+      omoguciPrevlačenje(kartica);
+      tabla.appendChild(kartica);
+      input.value = "";
+    }
+
+    function omoguciPrevlačenje(el) {
+      var pomakX = 0, pomakY = 0, vuce = false;
+
+      el.onmousedown = function(e) {
+        if (e.target.className === "obrisi") return;
+        vuce = true;
+        pomakX = e.clientX - el.offsetLeft;
+        pomakY = e.clientY - el.offsetTop;
+      };
+
+      document.addEventListener("mousemove", function(e) {
+        if (!vuce) return;
+        var novoX = e.clientX - pomakX;
+        var novoY = e.clientY - pomakY;
+        if (novoX < 0) novoX = 0;
+        if (novoY < 0) novoY = 0;
+        if (novoX > tabla.clientWidth - el.offsetWidth) novoX = tabla.clientWidth - el.offsetWidth;
+        if (novoY > tabla.clientHeight - el.offsetHeight) novoY = tabla.clientHeight - el.offsetHeight;
+        el.style.left = novoX + "px";
+        el.style.top = novoY + "px";
+      });
+
+      document.addEventListener("mouseup", function() {
+        vuce = false;
+      });
+    }
+
+    function ocistiTablu() {
+      tabla.innerHTML = "";
+      brojac = 0;
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value.trim();
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      window.location.href = "mailto:" + adresa + "?subject=Visual%20Board";
+      zatvoriMail();
+    }
+  </script>
+</body>
+</html>
