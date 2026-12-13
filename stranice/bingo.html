@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Bingo</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 12px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    button {
+      padding: 6px 10px;
+      margin-right: 6px;
+      font-size: 13px;
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 650px;
+      background: #ffffff;
+    }
+    th {
+      background: #16324f;
+      color: #ffffff;
+      padding: 10px;
+      border: 1px solid #214870;
+      font-size: 16px;
+    }
+    td {
+      width: 20%;
+      height: 62px;
+      border: 1px solid #9fb3c8;
+      text-align: center;
+      padding: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    td.oznaceno {
+      background: #2d5f91;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    #statusBingo {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #1b6535;
+      font-size: 16px;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Student Bingo</h2>
+
+  <div class="traka">
+    <button type="button" onclick="novaKartica();">Nova kartica</button>
+    <button type="button" onclick="window.print();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>B</th>
+        <th>I</th>
+        <th>N</th>
+        <th>G</th>
+        <th>O</th>
+      </tr>
+    </thead>
+    <tbody id="bingoTijelo"></tbody>
+  </table>
+
+  <div id="statusBingo"></div>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var pojmovi = [
+      "HTML5", "CSS3", "JavaScript", "Git Commit", "Git Push",
+      "Kafa prije predavanja", "Lab vježbe", "Kolokvij", "Seminarski rad", "Indeks",
+      "SQL upit", "Java klasa", "Debugiranje", "Stack Overflow", "Wi-Fi na faksu",
+      "Rok predaje", "Konsultacije", "Projekat 1", "Responsive dizajn", "DOM stablo",
+      "LocalStorage", "Canvas crtanje", "IPI Akademija", "Ispitni rok", "10 iz Weba"
+    ];
+
+    var matrica = [];
+
+    function promijesaj(niz) {
+      var kopija = niz.slice();
+      for (var i = kopija.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = kopija[i];
+        kopija[i] = kopija[j];
+        kopija[j] = temp;
+      }
+      return kopija;
+    }
+
+    function novaKartica() {
+      var tijelo = document.getElementById("bingoTijelo");
+      tijelo.innerHTML = "";
+      document.getElementById("statusBingo").textContent = "";
+      var izmijesani = promijesaj(pojmovi);
+      matrica = [];
+      var indeks = 0;
+
+      for (var r = 0; r < 5; r++) {
+        var red = document.createElement("tr");
+        matrica[r] = [];
+        for (var k = 0; k < 5; k++) {
+          var celija = document.createElement("td");
+          if (r === 2 && k === 2) {
+            celija.textContent = "FREE (IPI)";
+            celija.className = "oznaceno";
+            matrica[r][k] = true;
+          } else {
+            celija.textContent = izmijesani[indeks++];
+            matrica[r][k] = false;
+            (function(redIdx, kolIdx, td) {
+              td.onclick = function() {
+                matrica[redIdx][kolIdx] = !matrica[redIdx][kolIdx];
+                td.className = matrica[redIdx][kolIdx] ? "oznaceno" : "";
+                provjeriBingo();
+              };
+            })(r, k, celija);
+          }
+          red.appendChild(celija);
+        }
+        tijelo.appendChild(red);
+      }
+    }
+
+    function provjeriBingo() {
+      var pobjeda = false;
+
+      for (var i = 0; i < 5; i++) {
+        if (matrica[i][0] && matrica[i][1] && matrica[i][2] && matrica[i][3] && matrica[i][4]) pobjeda = true;
+        if (matrica[0][i] && matrica[1][i] && matrica[2][i] && matrica[3][i] && matrica[4][i]) pobjeda = true;
+      }
+      if (matrica[0][0] && matrica[1][1] && matrica[2][2] && matrica[3][3] && matrica[4][4]) pobjeda = true;
+      if (matrica[0][4] && matrica[1][3] && matrica[2][2] && matrica[3][1] && matrica[4][0]) pobjeda = true;
+
+      document.getElementById("statusBingo").textContent = pobjeda ? "BINGO! Spojili ste cijelu liniju!" : "";
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value.trim();
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      window.location.href = "mailto:" + adresa + "?subject=Student%20Bingo";
+      zatvoriMail();
+    }
+
+    novaKartica();
+  </script>
+</body>
+</html>

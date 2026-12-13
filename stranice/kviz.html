@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Kviz — Crveni križ i prva pomoć</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 12px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    button {
+      padding: 6px 12px;
+      margin-right: 6px;
+      font-size: 13px;
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    .pitanje-blok {
+      background: #ffffff;
+      border: 1px solid #cbd6e2;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .pitanje-blok p {
+      margin: 0 0 8px 0;
+      font-weight: bold;
+      color: #16324f;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+    #rezultatKviza {
+      margin-top: 12px;
+      padding: 10px;
+      background: #eef3f8;
+      border-left: 4px solid #214870;
+      font-weight: bold;
+      display: none;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Kviz — Crveni križ i prva pomoć</h2>
+
+  <div class="traka">
+    <button type="button" onclick="provjeriOdgovore();">Završi kviz</button>
+    <button type="button" onclick="resetujKviz();">Pokušaj ponovo</button>
+    <button type="button" onclick="window.print();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <div id="kvizKontejner"></div>
+  <div id="rezultatKviza"></div>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var pitanja = [
+      {
+        tekst: "1. Ko je osnivač Pokreta Crvenog križa i Crvenog polumjeseca?",
+        opcije: ["Henry Dunant", "Florence Nightingale", "Louis Pasteur", "Alexander Fleming"],
+        tacan: 0
+      },
+      {
+        tekst: "2. Koji je prvi korak pri prilasku mjestu nesreće?",
+        opcije: ["Odmah pomjeriti povrijeđenog", "Procjena sigurnosti i zaštita sebe i okoline", "Dati povrijeđenom vodu", "Skinuti svu odjeću"],
+        tacan: 1
+      },
+      {
+        tekst: "3. Koji položaj se koristi kod osobe bez svijesti koja normalno diše?",
+        opcije: ["Sjedeći položaj", "Bočni položaj (recovery position)", "Potpuno ležeći na stomaku", "Podignute noge pod 90 stepeni"],
+        tacan: 1
+      },
+      {
+        tekst: "4. Koliki je uobičajeni omjer kompresija grudnog koša i udisaja pri osnovnom oživljavanju (KPR) odrasle osobe?",
+        opcije: ["15 : 2", "30 : 2", "5 : 1", "50 : 5"],
+        tacan: 1
+      },
+      {
+        tekst: "5. Koji je jedan od osnovnih principa Pokreta Crvenog križa i Crvenog polumjeseca?",
+        opcije: ["Humanost", "Kompetitivnost", "Ekskluzivnost", "Profitabilnost"],
+        tacan: 0
+      }
+    ];
+
+    function prikaziKviz() {
+      var kontejner = document.getElementById("kvizKontejner");
+      kontejner.innerHTML = "";
+      document.getElementById("rezultatKviza").style.display = "none";
+
+      for (var i = 0; i < pitanja.length; i++) {
+        var blok = document.createElement("div");
+        blok.className = "pitanje-blok";
+
+        var naslov = document.createElement("p");
+        naslov.textContent = pitanja[i].tekst;
+        blok.appendChild(naslov);
+
+        for (var j = 0; j < pitanja[i].opcije.length; j++) {
+          var lbl = document.createElement("label");
+          var radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "pitanje" + i;
+          radio.value = j;
+          lbl.appendChild(radio);
+          lbl.appendChild(document.createTextNode(" " + pitanja[i].opcije[j]));
+          blok.appendChild(lbl);
+        }
+
+        kontejner.appendChild(blok);
+      }
+    }
+
+    function provjeriOdgovore() {
+      var bodovi = 0;
+      for (var i = 0; i < pitanja.length; i++) {
+        var opcije = document.getElementsByName("pitanje" + i);
+        for (var j = 0; j < opcije.length; j++) {
+          if (opcije[j].checked && Number(opcije[j].value) === pitanja[i].tacan) {
+            bodovi++;
+          }
+        }
+      }
+
+      var rez = document.getElementById("rezultatKviza");
+      rez.textContent = "Osvojili ste " + bodovi + " od " + pitanja.length + " bodova.";
+      rez.style.display = "block";
+    }
+
+    function resetujKviz() {
+      prikaziKviz();
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value.trim();
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      var tekstRez = document.getElementById("rezultatKviza").textContent || "Završen kviz o Crvenom križu";
+      window.location.href = "mailto:" + adresa + "?subject=Kviz%20Crveni%20kriz&body=" + encodeURIComponent(tekstRez);
+      zatvoriMail();
+    }
+
+    prikaziKviz();
+  </script>
+</body>
+</html>

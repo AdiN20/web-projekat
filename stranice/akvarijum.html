@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <title>Akvarijum</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: #fafcff;
+      color: #1b2a3a;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #16324f;
+    }
+    .traka {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #eef3f8;
+      border: 1px solid #cbd6e2;
+    }
+    button {
+      padding: 6px 10px;
+      margin-right: 6px;
+      font-size: 13px;
+      background: #214870;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      background: #1b6ca8;
+      border: 2px solid #16324f;
+    }
+    #mailProzor {
+      display: none;
+      position: fixed;
+      top: 25%;
+      left: 30%;
+      width: 300px;
+      background: #ffffff;
+      border: 2px solid #16324f;
+      padding: 15px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <h2>Interaktivni Akvarijum</h2>
+
+  <div class="traka">
+    <button type="button" onclick="dodajRibicu();">Dodaj ribicu</button>
+    <button type="button" onclick="dodajMjehurice();">Dodaj mjehuriće</button>
+    <button type="button" onclick="window.print();">Snimi kao PDF</button>
+    <button type="button" onclick="otvoriMail();">Pošalji mailom</button>
+  </div>
+
+  <canvas id="akvarijumPlatno" width="760" height="320"></canvas>
+
+  <div id="mailProzor">
+    <h3>Pošalji mailom</h3>
+    <input type="text" id="mailAdresa" placeholder="Unesite e-mail" style="width:95%; padding:6px; margin-bottom:10px;"><br>
+    <button type="button" onclick="posaljiMail();">Pošalji</button>
+    <button type="button" onclick="zatvoriMail();">Poništi</button>
+  </div>
+
+  <script>
+    var platno = document.getElementById("akvarijumPlatno");
+    var ctx = platno.getContext("2d");
+    var bojeRiba = ["#ff7b54", "#ffd166", "#06d6a0", "#ef476f", "#f8f9fa"];
+    var ribe = [];
+    var mjehuri = [];
+
+    function napraviRibicu() {
+      var boja = bojeRiba[Math.floor(Math.random() * bojeRiba.length)];
+      var smjer = Math.random() < 0.5 ? 1 : -1;
+      return {
+        x: 60 + Math.random() * (platno.width - 120),
+        y: 40 + Math.random() * (platno.height - 90),
+        vx: smjer * (1.2 + Math.random() * 1.5),
+        boja: boja
+      };
+    }
+
+    function dodajRibicu() {
+      ribe.push(napraviRibicu());
+    }
+
+    function dodajMjehurice() {
+      for (var i = 0; i < 8; i++) {
+        mjehuri.push({
+          x: 60 + Math.random() * (platno.width - 120),
+          y: platno.height - 20 - Math.random() * 40,
+          r: 3 + Math.random() * 4,
+          vy: 1 + Math.random() * 1.5
+        });
+      }
+    }
+
+    function nacrtajDno() {
+      ctx.fillStyle = "#e6cc80";
+      ctx.fillRect(0, platno.height - 24, platno.width, 24);
+    }
+
+    function nacrtajRibicu(r) {
+      ctx.fillStyle = r.boja;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, 20, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      if (r.vx >= 0) {
+        ctx.moveTo(r.x - 18, r.y);
+        ctx.lineTo(r.x - 30, r.y - 9);
+        ctx.lineTo(r.x - 30, r.y + 9);
+      } else {
+        ctx.moveTo(r.x + 18, r.y);
+        ctx.lineTo(r.x + 30, r.y - 9);
+        ctx.lineTo(r.x + 30, r.y + 9);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#1b2a3a";
+      ctx.beginPath();
+      ctx.arc(r.vx >= 0 ? r.x + 10 : r.x - 10, r.y - 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function animiraj() {
+      ctx.clearRect(0, 0, platno.width, platno.height);
+      nacrtajDno();
+
+      for (var i = 0; i < ribe.length; i++) {
+        var r = ribe[i];
+        r.x += r.vx;
+        if (r.x > platno.width - 35) r.vx = -Math.abs(r.vx);
+        if (r.x < 35) r.vx = Math.abs(r.vx);
+        nacrtajRibicu(r);
+      }
+
+      for (var j = mjehuri.length - 1; j >= 0; j--) {
+        var m = mjehuri[j];
+        m.y -= m.vy;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (m.y < 10) {
+          mjehuri.splice(j, 1);
+        }
+      }
+
+      requestAnimationFrame(animiraj);
+    }
+
+    function otvoriMail() {
+      document.getElementById("mailAdresa").value = "";
+      document.getElementById("mailProzor").style.display = "block";
+    }
+
+    function zatvoriMail() {
+      document.getElementById("mailProzor").style.display = "none";
+    }
+
+    function posaljiMail() {
+      var adresa = document.getElementById("mailAdresa").value.trim();
+      if (adresa === "") {
+        alert("Unesite e-mail.");
+        return;
+      }
+      window.location.href = "mailto:" + adresa + "?subject=Akvarijum";
+      zatvoriMail();
+    }
+
+    dodajRibicu();
+    dodajRibicu();
+    dodajRibicu();
+    dodajMjehurice();
+    animiraj();
+  </script>
+</body>
+</html>
